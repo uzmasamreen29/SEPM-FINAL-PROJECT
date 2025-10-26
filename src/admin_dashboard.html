@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Van Connect - Admin Dashboard</title>
+  <link rel="stylesheet" href="css/admin_dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Admin Panel</h2>
+    <a href="#" class="nav-link" data-section="dashboard">Dashboard</a>
+    <a href="#" class="nav-link" data-section="users">Manage Users</a>
+    <a href="#" class="nav-link" data-section="vans">Manage Vans</a>
+    <a href="#" id="logout-link">Logout</a>
+  </div>
+
+  <div class="main">
+    <h1>Admin Dashboard</h1>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard-section">
+      <div class="stats">
+        <div class="card">
+          <h3>Total Students</h3>
+          <p id="total-students">0</p>
+        </div>
+        <div class="card">
+          <h3>Total Drivers</h3>
+          <p id="total-drivers">0</p>
+        </div>
+        <div class="card">
+          <h3>Total Vans</h3>
+          <p id="total-vans">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Users Section -->
+    <section id="users-section" style="display: none;">
+      <h2>Manage Users</h2>
+      <button id="add-user-btn" class="action-btn">Add New User</button>
+      
+      <!-- Add User Form (Hidden by default) -->
+      <div id="add-user-form" class="modal" style="display: none;">
+        <div class="modal-content">
+          <span class="close">&times;</span>
+          <h3>Add New User</h3>
+          <form id="user-form">
+            <input type="text" id="user-name" placeholder="Full Name" required>
+            <input type="email" id="user-email" placeholder="Email" required>
+            <input type="password" id="user-password" placeholder="Password" required>
+            <select id="user-role" required>
+              <option value="">Select Role</option>
+              <option value="student">Student</option>
+              <option value="driver">Driver</option>
+            </select>
+            <select id="user-van">
+              <option value="">Select Van (optional)</option>
+              <!-- Van options will be populated dynamically -->
+            </select>
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:10px;">
+              <button type="submit" id="add-user-submit">Add User</button>
+              <button type="button" class="close">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <table id="users-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Van</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Users will be dynamically added here -->
+        </tbody>
+      </table>
+    </section>
+
+    <section id="vans-section">
+      <h2>Vans</h2>
+      <button id="add-van-btn">Add Van</button>
+
+      <!-- Add Van Form (Hidden by default) -->
+      <div id="add-van-form" class="modal" style="display: none;">
+        <div class="modal-content">
+          <span class="close">&times;</span>
+          <h3>Add New Van</h3>
+          <form id="van-form">
+            <input type="text" id="van-number" placeholder="Van Number" required>
+            <input type="text" id="van-route" placeholder="Route" required>
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:10px;">
+              <button type="submit">Add Van</button>
+              <button type="button" class="close">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <table id="vans-table">
+        <thead>
+          <tr>
+            <th>Van Number</th>
+            <th>Driver</th>
+            <th>Route</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Vans will be dynamically added here -->
+        </tbody>
+      </table>
+    </section>
+  </div>
+  <!-- Load Supabase client first -->
+  <script src="js/supabaseClient.js"></script>
+  <script>
+    // Make sure Supabase is loaded before initializing
+    if (typeof supabase !== 'undefined') {
+      setupSupabase();
+    } else {
+      // If not loaded yet, wait for it
+      window.addEventListener('load', function() {
+        if (typeof supabase !== 'undefined') {
+          setupSupabase();
+        } else {
+          console.error('Supabase library failed to load');
+        }
+      });
+    }
+  </script>
+  <script src="js/admin_dashboard.js"></script>
+</body>
+</html>

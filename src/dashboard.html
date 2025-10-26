@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Van Tracking System - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h1>Welcome to Your Dashboard</h1>
+        <div id="user-info"></div>
+        <div id="content">
+            <!-- Dashboard content will be loaded here -->
+        </div>
+    </div>
+
+    <script src="js/supabaseClient.js"></script>
+    <script>
+        // Initialize Supabase client
+        window.addEventListener('load', function() {
+            setupSupabase();
+        });
+    </script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

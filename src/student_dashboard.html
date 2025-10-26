@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Van Connect - Student Dashboard</title>
+    <link rel="stylesheet" href="css/student_dashboard.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <div class="main-container">
+        <header>
+            <h1>Student Dashboard</h1>
+            <button id="logout-btn">Logout</button>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Van Info Card -->
+            <div class="dashboard-card van-info">
+                <h2>Your Van Details</h2>
+                <div id="van-details">
+                    <p>Van Number: <span id="van-number">Loading...</span></p>
+                    <p>Driver: <span id="driver-name">Loading...</span></p>
+                    <p>Route: <span id="van-route">Loading...</span></p>
+                </div>
+            </div>
+
+            <!-- Map Card -->
+            <div class="dashboard-card map-container">
+                <h2>Live Van Location</h2>
+                <div id="map"></div>
+                <div id="eta-info">
+                    <p>
+                        Estimated arrival time: <span id="eta">Calculating...</span>
+                        <small id="last-update"></small>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Alerts Card -->
+            <div class="dashboard-card alerts">
+                <h2>Notifications</h2>
+                <div id="alerts-container">
+                    <!-- Alerts will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/supabaseClient.js"></script>
+    <script src="js/student_dashboard.js"></script>
+</body>
+</html>
