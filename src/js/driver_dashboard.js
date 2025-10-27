@@ -1,157 +1,101 @@
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+import { supabaseClient } from './supabaseClient.js';
 
-// Global variables
-let map;
-let vanMarker;
-let currentVanId = null;
+let map, marker;
 
-// Initialize dashboard
 async function initDashboard() {
-    try {
-        // Check session
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (!session) {
-            window.location.href = 'login.html';
-            return;
-        }
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    alert("Please log in.");
+    window.location.href = "login.html";
+    return;
+  }
 
-        // Fetch driver data
-        const { data: driver, error } = await supabase
-            .from('users')
-            .select('id, name, email, role, van_id')
-            .eq('id', session.user.id)
-            .single();
+  const userId = session.user.id;
 
-        if (error || !driver) {
-            alert('Error fetching driver data');
-            return;
-        }
+  // Fetch driver info
+  const { data: driver, error: userError } = await supabaseClient
+    .from('users')
+    .select('*')
+    .eq('id', userId)
+    .single();
 
-        if (driver.role !== 'driver') {
-            alert('Access denied');
-            window.location.href = 'login.html';
-            return;
-        }
+  if (userError || !driver) return console.error(userError);
 
-        // Fill profile
-        document.getElementById('driver-name').textContent = driver.name;
-        document.getElementById('driver-email').textContent = driver.email;
-        document.getElementById('profile-name').textContent = driver.name;
-        document.getElementById('profile-email').textContent = driver.email;
+  document.getElementById("driver-name").textContent = driver.name;
+  document.getElementById("driver-status").textContent = driver.status || "Pending";
 
-        if (driver.van_id) {
-            currentVanId = driver.van_id;
-            await loadVanInfo(driver.van_id);
-            await loadStudents(driver.van_id);
-            initMap(driver.van_id);
+  // Fetch van info
+  const { data: van, error: vanError } = await supabaseClient
+    .from('vans')
+    .select('*')
+    .eq('id', driver.van_id)
+    .single();
+
+  if (vanError || !van) return console.error(vanError);
+
+  document.getElementById("van-number").textContent = van.van_number;
+  document.getElementById("van-route").textContent = van.route || "Not set";
+
+  // Start Realtime tracking
+  startRealtimeTracking(van.id);
+}
+
+function initMap(lat, lng) {
+  const position = { lat: parseFloat(lat), lng: parseFloat(lng) };
+  map = new google.maps.Map(document.getElementById("map"), {
+    zoom: 15,
+    center: position
+  });
+
+  marker = new google.maps.Marker({
+    position,
+    map,
+    title: "Van Location"
+  });
+}
+
+function startRealtimeTracking(vanId) {
+  const subscription = supabaseClient
+    .channel('public:locations')
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'locations', filter: `van_id=eq.${vanId}` },
+      payload => {
+        const latest = payload.new;
+        const position = {
+          lat: parseFloat(latest.latitude),
+          lng: parseFloat(latest.longitude)
+        };
+
+        document.getElementById("location-status").textContent =
+          `Last update: ${new Date(latest.timestamp).toLocaleTimeString()}`;
+
+        if (!map) {
+          initMap(latest.latitude, latest.longitude);
         } else {
-            document.getElementById('van-number').textContent = 'Not assigned';
-            document.getElementById('current-route').textContent = 'Not assigned';
-            document.getElementById('current-status').textContent = 'Not available';
-            document.getElementById('students-list').innerHTML =
-                '<tr><td colspan="3">No van assigned</td></tr>';
+          smoothMarkerMove(marker, position);
+          map.panTo(position);
         }
-
-        // Logout button
-        document.getElementById('logout-btn').addEventListener('click', async () => {
-            await supabase.auth.signOut();
-            window.location.href = 'login.html';
-        });
-
-    } catch (err) {
-        console.error('Error initializing dashboard:', err);
-        alert('Error loading dashboard');
-    }
+      }
+    )
+    .subscribe();
 }
 
-// Load van info
-async function loadVanInfo(vanId) {
-    const { data: van, error } = await supabase
-        .from('vans')
-        .select('van_number, route, status')
-        .eq('id', vanId)
-        .single();
+function smoothMarkerMove(marker, newPosition) {
+  const oldPosition = marker.getPosition();
+  const steps = 30;
+  let i = 0;
+  const deltaLat = (newPosition.lat - oldPosition.lat()) / steps;
+  const deltaLng = (newPosition.lng - oldPosition.lng()) / steps;
 
-    if (van) {
-        document.getElementById('van-number').textContent = van.van_number;
-        document.getElementById('current-route').textContent = van.route || 'No route';
-        document.getElementById('current-status').textContent = van.status || 'Unknown';
-    }
+  const move = () => {
+    i++;
+    const lat = oldPosition.lat() + deltaLat * i;
+    const lng = oldPosition.lng() + deltaLng * i;
+    marker.setPosition({ lat, lng });
+    if (i < steps) requestAnimationFrame(move);
+  };
+  move();
 }
 
-// Load students
-async function loadStudents(vanId) {
-    const { data: students, error } = await supabase
-        .from('users')
-        .select('name, pickup_location, status')
-        .eq('van_id', vanId)
-        .eq('role', 'student');
-
-    const tbody = document.getElementById('students-list');
-    tbody.innerHTML = '';
-
-    if (students && students.length > 0) {
-        students.forEach(s => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td>${s.name}</td>
-                <td>${s.pickup_location || '-'}</td>
-                <td>${s.status || 'pending'}</td>
-            `;
-            tbody.appendChild(row);
-        });
-    } else {
-        tbody.innerHTML = '<tr><td colspan="3">No students assigned</td></tr>';
-    }
-}
-
-// Initialize map
-async function initMap(vanId) {
-    // Default center
-    const defaultLatLng = [20.5937, 78.9629]; // India center
-    map = L.map('map').setView(defaultLatLng, 5);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors'
-    }).addTo(map);
-
-    // Marker
-    vanMarker = L.marker(defaultLatLng).addTo(map);
-
-    // Start tracking
-    trackVanLocation(vanId);
-}
-
-// Track van location
-async function trackVanLocation(vanId) {
-    const update = async () => {
-        const { data: loc, error } = await supabase
-            .from('locations')
-            .select('latitude, longitude')
-            .eq('van_id', vanId)
-            .order('timestamp', { ascending: false })
-            .limit(1)
-            .single();
-
-        if (loc) {
-            const latlng = [loc.latitude, loc.longitude];
-            vanMarker.setLatLng(latlng);
-            map.setView(latlng, 14);
-        }
-    };
-
-    // Initial load
-    await update();
-
-    // Poll every 10 sec
-    setInterval(update, 10000);
-}
-
-// Initialize on page load
-document.addEventListener('DOMContentLoaded', () => {
-    if (window.supabaseClient) {
-        initDashboard();
-    } else {
-        console.error('Supabase client not initialized');
-    }
-});
+initDashboard();

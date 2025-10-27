@@ -3,41 +3,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Van Tracking System - Login</title>
-  <link rel="stylesheet" href="css/login.css">
-  <!-- Load Supabase with specific version -->
-  <script src="https://unpkg.com/@supabase/supabase-js@2.38.4"></script>
+  <title>Van Connect - Login</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* Clean embedded style if you don't want to use external CSS */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .login-card {
+      background: #fff;
+      padding: 40px 35px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 350px;
+      max-width: 90%;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .login-card h2 {
+      color: #2a5298;
+      margin-bottom: 20px;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    .login-card button {
+      background-color: #2a5298;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      width: 100%;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-card button:hover {
+      background-color: #1e3c72;
+    }
+
+    .login-card p {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .login-card a {
+      color: #2a5298;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .login-card a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="login-container">
-    <div class="login-card">
-      <h2>Login</h2>
-      <form id="login-form">
-        <input type="email" id="email" placeholder="Email" required>
-        <input type="password" id="password" placeholder="Password" required>
-        <button type="submit">Login</button>
-      </form>
-      <p><a href="forgot_password.html">Forgot Password?</a></p>
-      <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
-    </div>
-  </div>
+  <div class="login-card">
+    <h2>Welcome Back 👋</h2>
+    <form id="login-form">
+      <input type="email" id="email" placeholder="Enter your email" required>
+      <input type="password" id="password" placeholder="Enter your password" required>
+      <button type="submit">Login</button>
+    </form>
 
-  <script src="js/supabaseClient.js"></script>
-  <script>
-    // Make sure Supabase is loaded before initializing
-    if (typeof supabase !== 'undefined') {
-      setupSupabase();
-    } else {
-      // If not loaded yet, wait for it
-      window.addEventListener('load', function() {
-        if (typeof supabase !== 'undefined') {
-          setupSupabase();
-        } else {
-          console.error('Supabase library failed to load');
-        }
-      });
-    }
-  </script>
-  <script src="js/login.js"></script>
+    <p>
+      <a href="#" id="forgot-password">Forgot password?</a>
+    </p>
+
+    <p>Don’t have an account? <a href="signup.html">Sign up</a></p>
+  </div>
+ <script type="module" src="js/supabaseClient.js"></script>
+  <script type="module" src="js/login.js"></script>
 </body>
 </html>

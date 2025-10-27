@@ -1,51 +1,63 @@
-// Get the initialized Supabase client
-const supabase = window.supabaseClient;
+import { supabase } from "./supabaseClient.js";
 
-const loginForm = document.getElementById('login-form');
+const loginForm = document.getElementById("login-form");
 
-loginForm.addEventListener('submit', async (e) => {
+loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const email = document.getElementById('email').value;
-  const password = document.getElementById('password').value;
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value.trim();
 
-  console.log('Attempting to sign in...');
+  try {
+    console.log("Attempting login...");
 
-  // 1️⃣ Sign in with Supabase
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-  if (error) {
-    console.error('Sign in error:', error);
-    alert(error.message);
-    return;
-  }
+    if (error) {
+      console.error("Login error:", error);
+      alert("Invalid email or password. Please try again.");
+      return;
+    }
 
-  console.log('Sign in successful, fetching user data...');
+    const user = data.user;
+    if (!user) {
+      alert("No user found. Please sign up first.");
+      return;
+    }
 
-  // 2️⃣ Fetch user info from 'users' table
-  const { data: userData, error: userError } = await supabase
-    .from('users')
-    .select('*')
-    .eq('id', data.user.id)
-    .single();
+    console.log("Login successful:", user.id);
 
-  if (userError || !userData) {
-    console.error('User data error:', userError);
-    alert("Failed to get user info");
-    return;
-  }
+    // 🔹 Fetch user info from 'users' table
+    const { data: userData, error: userError } = await supabase
+      .from("users")
+      .select("id, name, email, role")
+      .eq("id", user.id)
+      .single();
 
-  console.log('User data retrieved:', userData);
+    if (userError || !userData) {
+      console.error("User fetch error:", userError);
+      alert("User record not found. Please contact admin.");
+      return;
+    }
 
-  // 3️⃣ Redirect based on role
-  if (userData.role === 'admin') {
-    console.log('Redirecting to admin dashboard...');
-    window.location.href = 'admin_dashboard.html';
-  } else if (userData.role === 'student') {
-    console.log('Redirecting to student dashboard...');
-    window.location.href = 'dashboard.html';
-  } else {
-    console.log('Redirecting to driver dashboard...');
-    window.location.href = 'driver_dashboard.html';
+    const role = userData.role; // ✅ Now role is defined here
+    console.log("User role:", role);
+
+    // 🔹 Redirect based on role
+    if (role === "admin") {
+      window.location.href = "admin_dashboard.html";
+    } else if (role === "driver") {
+      window.location.href = "driver_dashboard.html";
+    } else if (role === "student") {
+      window.location.href = "student_dashboard.html";
+    } else {
+      alert("Invalid role. Please contact admin.");
+    }
+  } catch (err) {
+    console.error("Unexpected login error:", err);
+    alert("Unexpected error. Please try again later.");
   }
 });

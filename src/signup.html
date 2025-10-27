@@ -1,50 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Van Tracking System - Sign Up</title>
-  <link rel="stylesheet" href="css/style.css">
-  <!-- Load Supabase with specific version -->
-  <script src="https://unpkg.com/@supabase/supabase-js@2.38.4"></script>
-</head>
-<body>
-  <div class="signup-container">
-    <div class="signup-card">
-      <h2>Create Account</h2>
-      <form id="signup-form">
-        <input type="text" id="name" placeholder="Full Name" required>
-        <input type="email" id="email" placeholder="Email" required>
-        <input type="tel" id="phone" placeholder="Phone Number" pattern="[0-9]{10,}" title="Please enter a valid phone number (at least 10 digits)" required>
-        <input type="password" id="password" placeholder="Password" required>
-        <select id="role" required>
-          <option value="" disabled selected>Select Role</option>
-          <option value="student">Student</option>
-          <option value="driver">Driver</option>
-          <option value="admin">Admin</option>
-        </select>
-        <button type="submit">Sign Up</button>
-      </form>
-      <p>Already have an account? <a href="login.html">Login</a></p>
-    </div>
-  </div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Van Connect – Sign Up</title>
+    <link rel="stylesheet" href="css/style.css" />
 
-  <script src="js/supabaseClient.js"></script>
-  <script>
-    // Make sure Supabase is loaded before initializing
-    if (typeof supabase !== 'undefined') {
-      setupSupabase();
-    } else {
-      // If not loaded yet, wait for it
-      window.addEventListener('load', function() {
-        if (typeof supabase !== 'undefined') {
-          setupSupabase();
-        } else {
-          console.error('Supabase library failed to load');
-        }
-      });
-    }
-  </script>
-  <script src="js/signup.js"></script>
-</body>
+  
+
+    <!-- 2️⃣ Your Supabase client initialization -->
+    <script src="js/supabaseClient.js"></script>
+  </head>
+  <body>
+    <div class="signup-container">
+      <div class="signup-card">
+        <h2>Create Account</h2>
+        <form id="signup-form">
+          <input type="text" id="name" placeholder="Full Name" required />
+          <input type="email" id="email" placeholder="Email" required />
+          <input type="password" id="password" placeholder="Password" required />
+          <select id="role" required>
+            <option value="" disabled selected>Select Role</option>
+            <option value="student">Student</option>
+            <option value="driver">Driver</option>
+            <option value="admin">Admin</option>
+          </select>
+          <button type="submit">Sign Up</button>
+        </form>
+        <p>Already have an account? <a href="login.html">Login</a></p>
+      </div>
+    </div>
+
+    <!-- 3️⃣ Signup logic last -->
+    <script type="module" src="./js/signup.js"></script>
+
+  </body>
 </html>
